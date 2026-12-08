@@ -2,10 +2,10 @@ from enum import Enum
 
 
 class TextType(Enum):
-    TEXT_PLAIN = "plain"
-    TEXT_BOLD = "bold"
-    TEXT_ITALIC = "italic"
-    TEXT_CODE = "code"
+    PLAIN = "plain"
+    BOLD = "bold"
+    ITALIC = "italic"
+    CODE = "code"
     LINK = "link"
     IMAGE = "image"
 
@@ -14,6 +14,8 @@ class TextNode:
         self.text: str = text
         self.text_type: TextType = text_type
         self.url: str | None = url
+        if self.text_type in [TextType.LINK, TextType.IMAGE] and self.url is None:
+            raise Exception(f"{str(self.text_type)} needs a URL defined")
     
     def __eq__(self, other: object) -> bool:
         if type(other) != TextNode:
