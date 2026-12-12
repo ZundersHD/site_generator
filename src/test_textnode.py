@@ -1,5 +1,5 @@
 import unittest
-from textnode import TextNode, TextType
+from textnode import TextNode, TextType, text_node_to_html_node
 
 
 class TestTextNode(unittest.TestCase):
@@ -23,7 +23,7 @@ class TestTextNode(unittest.TestCase):
             node = TextNode(text, type, url)
             node2 = TextNode(text, type2, url)
             self.assertNotEqual(node, node2)
-        type = TextType.PLAIN
+        type = TextType.TEXT
         node = TextNode(text, type, url)
         node2 = TextNode(text2, type, url)
         self.assertNotEqual(node, node2)
@@ -42,6 +42,44 @@ class TestTextNode(unittest.TestCase):
         with self.assertRaises(Exception) as error:
             TextNode("This is a text node", TextType.IMAGE)
         self.assertEqual(str(error.exception), "TextType.IMAGE needs a URL defined")
+    
+    def test_htmltext(self):
+        node = TextNode("This is a text node", TextType.TEXT)
+        html_node = text_node_to_html_node(node)
+        self.assertEqual(html_node.tag, None)
+        self.assertEqual(html_node.value, "This is a text node")
+
+        node = TextNode("This is a text node", TextType.BOLD)
+        html_node = text_node_to_html_node(node)
+        self.assertEqual(html_node.tag, "b")
+        self.assertEqual(html_node.value, "This is a text node")
+
+        node = TextNode("This is a text node", TextType.ITALIC)
+        html_node = text_node_to_html_node(node)
+        self.assertEqual(html_node.tag, "i")
+        self.assertEqual(html_node.value, "This is a text node")
+
+        node = TextNode("This is a text node", TextType.CODE)
+        html_node = text_node_to_html_node(node)
+        self.assertEqual(html_node.tag, "code")
+        self.assertEqual(html_node.value, "This is a text node")
+
+        node = TextNode("This is a text node", TextType.LINK, "https://www.google.com")
+        html_node = text_node_to_html_node(node)
+        self.assertEqual(html_node.tag, "a")
+        self.assertEqual(html_node.value, "This is a text node")
+        self.assertEqual(html_node.props, {"href": "https://www.google.com",})
+
+        node = TextNode("This is a text node", TextType.IMAGE, "https://www.google.com")
+        html_node = text_node_to_html_node(node)
+        self.assertEqual(html_node.tag, "img")
+        self.assertEqual(html_node.value, "")
+        self.assertEqual(html_node.props, {"src": "https://www.google.com", "alt": "This is a text node",})
+
+        with self.assertRaises(Exception) as error:
+            node = TextNode("This is a text node", None) # pyright: ignore[reportArgumentType]
+            html_node = text_node_to_html_node(node)
+        self.assertEqual(str(error.exception), "Invalid TextType")
 
 if __name__ == "__main__":
     unittest.main()
