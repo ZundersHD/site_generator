@@ -1,5 +1,5 @@
 import unittest
-from markdown import split_nodes_delimiter
+from markdown import split_nodes_delimiter, extract_markdown_images, extract_markdown_links
 from textnode import TextNode, TextType
 
 
@@ -37,3 +37,21 @@ class TestTextNode(unittest.TestCase):
         end_nodes = split_nodes_delimiter(new_nodes, "**", TextType.BOLD)
         result_nodes = [TextNode("This is text with a ", TextType.TEXT), TextNode("code block", TextType.CODE), TextNode(" word and a ", TextType.TEXT), TextNode("bold", TextType.BOLD), TextNode(" word", TextType.TEXT),]
         self.assertEqual(end_nodes, result_nodes)
+    
+    def test_image(self):
+        matches = extract_markdown_images("This is text with an ![](https://i.imgur.com/zjjcJKZ.png)")
+        self.assertListEqual([("", "https://i.imgur.com/zjjcJKZ.png")], matches)
+
+        text = "This is text with a ![rick roll](https://i.imgur.com/aKaOqIh.gif) and ![obi wan](https://i.imgur.com/fJRm4Vk.jpeg)"
+        new_links = extract_markdown_images(text)
+        result_links = [("rick roll", "https://i.imgur.com/aKaOqIh.gif"), ("obi wan", "https://i.imgur.com/fJRm4Vk.jpeg")]
+        self.assertEqual(new_links, result_links)
+
+    def test_link(self):
+        matches = extract_markdown_links("This is text with an [](https://www.boot.dev)")
+        self.assertListEqual([("", "https://www.boot.dev")], matches)
+
+        text = "This is text with a link [to boot dev](https://www.boot.dev) and [to youtube](https://www.youtube.com/@bootdotdev)"
+        new_images = extract_markdown_links(text)
+        result_images = [("to boot dev", "https://www.boot.dev"), ("to youtube", "https://www.youtube.com/@bootdotdev")]
+        self.assertEqual(new_images, result_images)
